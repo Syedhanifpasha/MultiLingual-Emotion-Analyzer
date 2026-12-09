@@ -41,6 +41,7 @@ def initialize_database(config):
 
 def save_analysis(config, source_text, target_language, translated_text,
                   emotion, confidence):
+    initialize_database(config)
     connection = get_connection(config)
     try:
         cursor = connection.cursor()
@@ -57,6 +58,7 @@ def save_analysis(config, source_text, target_language, translated_text,
 
 
 def get_recent_history(config, limit=10):
+    initialize_database(config)
     connection = get_connection(config)
     try:
         cursor = connection.cursor(dictionary=True)

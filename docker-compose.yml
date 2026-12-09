@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: emotion_analyzer
+      MYSQL_USER: emotion_app
+      MYSQL_PASSWORD: change_me_locally
+      MYSQL_ROOT_PASSWORD: local_root_change_me
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-plocal_root_change_me"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLASK_SECRET_KEY: replace-this-before-deployment
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: emotion_analyzer
+      MYSQL_USER: emotion_app
+      MYSQL_PASSWORD: change_me_locally
+      EMOTION_MODEL: j-hartmann/emotion-english-distilroberta-base
+    ports:
+      - "5000:5000"
+volumes:
+  mysql_data:
